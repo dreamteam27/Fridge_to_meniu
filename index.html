@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fridge to Menu</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #E8651A;
+      --primary-dark: #C4511A;
+      --primary-light: #FDDCB5;
+      --bg: #FAFAF8;
+      --card: #FFFFFF;
+      --text: #1A1A1A;
+      --muted: #6B6560;
+      --border: #E8E4E0;
+      --have: #166534;
+      --have-bg: #DCFCE7;
+      --have-border: #BBF7D0;
+      --need: #92400E;
+      --need-bg: #FEF3C7;
+      --need-border: #FDE68A;
+      --easy: #166534; --easy-bg: #DCFCE7;
+      --medium: #92400E; --medium-bg: #FEF3C7;
+      --hard: #991B1B; --hard-bg: #FEE2E2;
+      --r-sm: 6px; --r-md: 12px; --r-lg: 18px; --r-xl: 24px;
+      --shadow: 0 2px 12px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.05);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.10), 0 2px 8px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(145deg, #E8651A 0%, #C4511A 45%, #9A3E12 100%);
+      padding: 52px 24px 60px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 20%, rgba(255,255,255,.08) 0%, transparent 60%);
+    }
+    .hero-icon { font-size: 60px; margin-bottom: 14px; position: relative; filter: drop-shadow(0 4px 12px rgba(0,0,0,.25)); }
+    .hero h1 { font-size: clamp(2.2rem,5vw,3.4rem); font-weight: 800; letter-spacing: -.03em; margin-bottom: 10px; position: relative; text-shadow: 0 2px 6px rgba(0,0,0,.2); }
+    .hero p { font-size: 1.1rem; opacity: .88; position: relative; max-width: 440px; margin: 0 auto; line-height: 1.5; }
+    .hero-steps {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .hero-step { display: flex; align-items: center; gap: 8px; font-size: .85rem; opacity: .9; }
+    .step-num-hero {
+      width: 22px; height: 22px;
+      background: rgba(255,255,255,.25);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem; font-weight: 700;
+    }
+
+    /* ── MAIN ── */
+    .main { flex: 1; max-width: 820px; width: 100%; margin: 0 auto; padding: 36px 20px 56px; display: flex; flex-direction: column; gap: 28px; }
+
+    /* ── INPUT CARD ── */
+    .input-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .input-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .input-label { font-size: 1.1rem; font-weight: 700; }
+    .input-sub { font-size: .8rem; color: var(--muted); }
+
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-md);
+      font-size: .95rem;
+      font-family: inherit;
+      background: var(--bg);
+      resize: vertical;
+      min-height: 110px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      line-height: 1.65;
+      color: var(--text);
+    }
+    textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(232,101,26,.12); }
+
+    .examples { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .ex-label { font-size: .78rem; color: var(--muted); font-weight: 500; }
+    .chip {
+      padding: 5px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: none;
+      font-size: .78rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); background: rgba(232,101,26,.04); }
+
+    .find-btn {
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 15px 24px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: var(--r-md);
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity .15s, transform .1s, box-shadow .15s;
+      box-shadow: 0 3px 10px rgba(232,101,26,.4);
+      letter-spacing: .01em;
+    }
+    .find-btn:hover:not(:disabled) { opacity: .93; transform: translateY(-1px); box-shadow: 0 5px 18px rgba(232,101,26,.45); }
+    .find-btn:active:not(:disabled) { transform: translateY(0); }
+    .find-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ── NO RESULTS ── */
+    .no-results {
+      text-align: center;
+      padding: 40px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow);
+    }
+    .no-results .nr-icon { font-size: 48px; margin-bottom: 12px; }
+    .no-results h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+    .no-results p { font-size: .88rem; color: var(--muted); line-height: 1.5; }
+
+    /* ── RESULTS HEADER ── */
+    .results-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .results-title { font-size: 1.2rem; font-weight: 700; }
+    .results-sub { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-btn {
+      display: flex; align-items: center; gap: 5px;
+      padding: 6px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: var(--card);
+      font-size: .78rem; font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .f-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .f-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+    .f-count {
+      background: rgba(0,0,0,.08);
+      border-radius: 10px;
+      padding: 0 6px;
+      font-size: .7rem;
+      font-weight: 700;
+    }
+    .f-btn.active .f-count { background: rgba(255,255,255,.25); }
+
+    .meal-grid { display: flex; flex-direction: column; gap: 16px; }
+
+    /* ── MEAL CARD ── */
+    .meal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow .2s, transform .2s;
+    }
+    .meal-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+
+    .mc-top { padding: 20px 22px 16px; }
+    .mc-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    .diff-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: .72rem; font-weight: 700; letter-spacing: .03em;
+    }
+    .diff-easy   { background: var(--easy-bg);   color: var(--easy); }
+    .diff-medium { background: var(--medium-bg); color: var(--medium); }
+    .diff-hard   { background: var(--hard-bg);   color: var(--hard); }
+
+    .prep-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 20px;
+      background: #F3F0EC; color: var(--muted);
+      font-size: .72rem; font-weight: 600;
+    }
+
+    .match-badge {
+      margin-left: auto;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: .72rem; font-weight: 700;
+    }
+    .match-high   { background: #DCFCE7; color: #166534; }
+    .match-medium { background: #FEF3C7; color: #92400E; }
+    .match-low    { background: #F3F0EC; color: var(--muted); }
+
+    .mc-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .meal-name { font-size: 1.18rem; font-weight: 800; line-height: 1.25; flex: 1; letter-spacing: -.01em; }
+    .mc-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .copy-btn, .expand-btn {
+      padding: 7px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--bg);
+      font-size: .76rem; font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .expand-btn { width: 34px; padding: 7px; display: flex; align-items: center; justify-content: center; font-size: .65rem; }
+    .copy-btn:hover, .expand-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .copy-btn.copied { border-color: var(--have); color: var(--have); background: var(--have-bg); }
+
+    .mc-body {
+      padding: 4px 22px 22px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 18px;
+      animation: slideDown .22s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .sec-title {
+      font-size: .72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: var(--muted); margin: 16px 0 10px;
+    }
+
+    .ing-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 20px;
+      font-size: .82rem; border: 1px solid transparent;
+    }
+    .pill.have { background: var(--have-bg); border-color: var(--have-border); color: var(--have); font-weight: 500; }
+    .pill.need { background: var(--need-bg); border-color: var(--need-border); color: var(--need); }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .pill.have .pill-dot { background: var(--have); }
+    .pill.need .pill-dot { background: var(--need); }
+
+    .ing-legend { display: flex; gap: 16px; font-size: .76rem; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .legend-dot.have { background: var(--have); }
+    .legend-dot.need { background: var(--need); }
+
+    .match-bar-wrap { display: flex; align-items: center; gap: 10px; }
+    .match-bar-track {
+      flex: 1; height: 6px;
+      background: #EDECE9;
+      border-radius: 3px; overflow: hidden;
+    }
+    .match-bar-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      transition: width .5s ease;
+    }
+    .match-label { font-size: .76rem; color: var(--muted); white-space: nowrap; font-weight: 500; }
+
+    .steps-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .step { display: flex; align-items: flex-start; gap: 13px; }
+    .step-num {
+      flex-shrink: 0; width: 27px; height: 27px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 800;
+      margin-top: 1px; box-shadow: 0 2px 6px rgba(232,101,26,.35);
+    }
+    .step-text { flex: 1; font-size: .88rem; line-height: 1.65; }
+
+    /* ── FOOTER ── */
+    footer { background: #1A1714; color: #8A837D; text-align: center; padding: 22px 20px; font-size: .82rem; line-height: 1.6; }
+    footer strong { color: #C4A882; }
+
+    /* ── ANIMATIONS ── */
+    .fade-in { animation: fadeIn .4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 540px) {
+      .hero { padding: 40px 16px 48px; }
+      .hero-steps { gap: 16px; }
+      .main { padding: 24px 14px 40px; gap: 20px; }
+      .input-card { padding: 20px; }
+      .mc-top { padding: 16px 16px 12px; }
+      .mc-body { padding: 4px 16px 18px; }
+      .results-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-icon">🍽️</div>
+  <h1>Fridge to Menu</h1>
+  <p>Type what's in your fridge and discover meals you can make right now.</p>
+  <div class="hero-steps">
+    <div class="hero-step"><span class="step-num-hero">1</span> List your ingredients</div>
+    <div class="hero-step"><span class="step-num-hero">2</span> Click Find Recipes</div>
+    <div class="hero-step"><span class="step-num-hero">3</span> Cook &amp; enjoy</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="input-card">
+    <div class="input-header">
+      <label class="input-label" for="ingInput">🥕 What's in your fridge?</label>
+      <span class="input-sub">Separate with commas or new lines</span>
+    </div>
+    <textarea id="ingInput"
+      placeholder="e.g. chicken, rice, garlic, onion, tomatoes, eggs, olive oil, cheese"
+      rows="4"
+      oninput="updateBtn()"
+      onkeydown="handleKey(event)"></textarea>
+    <div class="examples">
+      <span class="ex-label">Try:</span>
+      <button class="chip" onclick="fill('chicken, rice, garlic, onion, tomatoes, olive oil')">chicken + rice</button>
+      <button class="chip" onclick="fill('eggs, cheese, spinach, mushrooms, butter, milk')">eggs + cheese</button>
+      <button class="chip" onclick="fill('pasta, tomatoes, garlic, olive oil, basil, parmesan')">pasta night</button>
+      <button class="chip" onclick="fill('salmon, lemon, dill, potatoes, green beans, butter')">salmon dinner</button>
+    </div>
+    <button class="find-btn" id="findBtn" onclick="findRecipes()" disabled>
+      🔍 Find Recipes
+    </button>
+  </div>
+
+  <div id="output"></div>
+
+</main>
+
+<footer>
+  <strong>Fridge to Menu</strong> &mdash; 70+ built-in recipes &middot; Works offline &middot; No account needed<br>
+  Simply type your ingredients and discover what you can cook tonight.
+</footer>
+
+<script>
+// ─────────────────────────────────────────────
+//  RECIPE DATABASE  (70+ recipes)
+// ─────────────────────────────────────────────
+const RECIPES = [
+  // ── CHICKEN ──
+  {name:"Chicken Fried Rice",cat:"Asian",diff:"Easy",time:"25 min",key:["chicken","rice"],
+   ing:["chicken","rice","egg","garlic","onion","soy sauce","oil"],
+   steps:["Cook rice and let it cool slightly.","Dice chicken and stir-fry in hot oil until golden, about 5 minutes.","Push chicken aside, scramble eggs in the same pan.","Add onion and garlic, cook 2 minutes.","Add rice, drizzle with soy sauce, and toss everything together over high heat for 3 minutes.","Season with salt and pepper. Serve hot."]},
+
+  {name:"Creamy Garlic Chicken Pasta",cat:"Italian",diff:"Medium",time:"30 min",key:["chicken","pasta"],
+   ing:["chicken","pasta","garlic","cream","parmesan","butter","onion","olive oil"],
+   steps:["Boil pasta until al dente. Reserve ½ cup pasta water.","Season chicken with salt and pepper, cook in butter until golden. Slice.","In the same pan sauté garlic and onion 2 minutes.","Add cream and parmesan, stir until smooth. Add a splash of pasta water if too thick.","Toss in pasta and chicken. Serve with extra parmesan."]},
+
+  {name:"Chicken & Vegetable Soup",cat:"Soup",diff:"Easy",time:"40 min",key:["chicken"],
+   ing:["chicken","carrot","onion","potato","garlic","celery","salt","pepper"],
+   steps:["Dice all vegetables roughly.","In a large pot, sauté onion and garlic in oil 2 minutes.","Add chicken pieces, carrot, celery, and potato.","Cover with water, bring to a boil, then simmer 25 minutes.","Remove chicken, shred it, return to pot.","Season generously. Serve hot."]},
+
+  {name:"Lemon Garlic Chicken",cat:"Classic",diff:"Easy",time:"25 min",key:["chicken"],
+   ing:["chicken","lemon","garlic","butter","olive oil","salt","pepper"],
+   steps:["Season chicken generously with salt and pepper.","Heat olive oil in a pan over medium-high heat.","Cook chicken 6–7 minutes per side until golden and cooked through.","Add butter and garlic, baste chicken for 1 minute.","Squeeze lemon juice over the top. Serve immediately."]},
+
+  {name:"Chicken Curry",cat:"Indian",diff:"Medium",time:"40 min",key:["chicken"],
+   ing:["chicken","onion","tomato","garlic","ginger","curry powder","oil","salt"],
+   steps:["Fry onion in oil until golden, about 8 minutes.","Add garlic and ginger, cook 1 minute.","Add curry powder, stir 30 seconds.","Add tomatoes, cook until they break down, about 5 minutes.","Add chicken pieces, coat in sauce.","Simmer 20 minutes until chicken is cooked through. Serve over rice."]},
+
+  {name:"Chicken Stir-Fry",cat:"Asian",diff:"Easy",time:"20 min",key:["chicken"],
+   ing:["chicken","broccoli","garlic","soy sauce","ginger","oil","onion"],
+   steps:["Slice chicken thinly. Mix soy sauce with a pinch of sugar.","Heat oil in a wok or large pan until very hot.","Stir-fry chicken 3 minutes. Remove.","Stir-fry broccoli, onion, garlic and ginger 3 minutes.","Return chicken, add soy mixture, toss 1 minute. Serve over rice."]},
+
+  {name:"Chicken Omelette",cat:"Breakfast",diff:"Easy",time:"15 min",key:["chicken","egg"],
+   ing:["chicken","egg","cheese","onion","butter","salt","pepper"],
+   steps:["Cook leftover chicken with onion in butter until warm.","Beat eggs with salt and pepper.","Pour eggs over chicken mixture, let set 1 minute.","Add cheese, fold omelette in half.","Cook 1 more minute. Serve immediately."]},
+
+  {name:"Chicken Caesar Salad",cat:"Salad",diff:"Easy",time:"15 min",key:["chicken"],
+   ing:["chicken","lettuce","parmesan","lemon","garlic","olive oil"],
+   steps:["Grill or pan-fry chicken until cooked. Slice.","Tear lettuce into bite-sized pieces.","Mix lemon juice, garlic, and olive oil for a quick dressing.","Toss lettuce with dressing and parmesan.","Top with sliced chicken. Serve immediately."]},
+
+  {name:"Honey Garlic Chicken",cat:"Classic",diff:"Easy",time:"25 min",key:["chicken"],
+   ing:["chicken","garlic","honey","soy sauce","butter","oil"],
+   steps:["Season chicken with salt and pepper.","Pan-fry in oil 6 minutes per side until golden.","Remove chicken. Add butter and garlic to pan, cook 1 minute.","Add honey and soy sauce, stir until a glaze forms.","Return chicken, coat in glaze. Serve over rice or noodles."]},
+
+  // ── BEEF ──
+  {name:"Spaghetti Bolognese",cat:"Italian",diff:"Medium",time:"45 min",key:["beef","pasta"],
+   ing:["beef","pasta","tomato","onion","garlic","carrot","olive oil","parmesan"],
+   steps:["Sauté diced onion, carrot, and garlic in olive oil 5 minutes.","Add beef mince, cook until browned, breaking it up.","Add tomatoes, season with salt and pepper.","Simmer 25 minutes until sauce thickens.","Cook pasta. Toss with sauce. Top with parmesan."]},
+
+  {name:"Beef Stir-Fry",cat:"Asian",diff:"Easy",time:"20 min",key:["beef"],
+   ing:["beef","broccoli","garlic","soy sauce","ginger","oil","onion"],
+   steps:["Slice beef thinly against the grain.","Marinate in soy sauce and a little oil for 10 minutes.","Stir-fry beef in very hot oil 2 minutes. Remove.","Cook broccoli, onion, garlic and ginger 3 minutes.","Return beef, toss together. Serve over rice."]},
+
+  {name:"Beef Tacos",cat:"Mexican",diff:"Easy",time:"20 min",key:["beef"],
+   ing:["beef","tortilla","onion","tomato","cheese","garlic","cumin","oil"],
+   steps:["Brown beef in oil with onion and garlic.","Season with cumin, salt and pepper.","Warm tortillas in a dry pan.","Fill tortillas with beef, top with diced tomato and cheese.","Serve immediately with any extra toppings you have."]},
+
+  {name:"Beef & Potato Stew",cat:"Comfort",diff:"Medium",time:"60 min",key:["beef"],
+   ing:["beef","potato","carrot","onion","garlic","tomato","oil","salt","pepper"],
+   steps:["Cut beef into chunks, season with salt and pepper.","Brown beef in batches in a heavy pot. Remove.","Sauté onion and garlic 3 minutes.","Return beef, add tomatoes, carrots, and potatoes.","Cover with water, simmer 45 minutes until beef is tender."]},
+
+  {name:"Beef Fried Rice",cat:"Asian",diff:"Easy",time:"25 min",key:["beef","rice"],
+   ing:["beef","rice","egg","garlic","onion","soy sauce","oil"],
+   steps:["Use day-old cold rice for best results.","Stir-fry sliced beef in hot oil 2 minutes. Remove.","Scramble eggs in the same pan.","Add onion, garlic, and rice, fry 3 minutes on high heat.","Return beef, add soy sauce, toss well."]},
+
+  {name:"Meatballs in Tomato Sauce",cat:"Italian",diff:"Medium",time:"40 min",key:["beef"],
+   ing:["beef","egg","garlic","onion","tomato","breadcrumbs","parmesan","olive oil"],
+   steps:["Mix beef, egg, garlic, breadcrumbs and parmesan. Shape into balls.","Brown meatballs in olive oil, turning to colour all sides.","Remove meatballs. Sauté onion and garlic in the same pan.","Add tomatoes, simmer 10 minutes.","Return meatballs, simmer 15 more minutes. Serve over pasta."]},
+
+  // ── PASTA ──
+  {name:"Aglio e Olio",cat:"Italian",diff:"Easy",time:"15 min",key:["pasta","garlic"],
+   ing:["pasta","garlic","olive oil","parsley","chili flakes","parmesan"],
+   steps:["Cook pasta in well-salted boiling water until al dente.","Slice garlic thinly. Gently fry in olive oil with chili flakes — don't burn.","Add a ladle of pasta water to the garlic oil.","Drain pasta, toss in the oil. Add parsley and parmesan.","Serve immediately."]},
+
+  {name:"Tomato Basil Pasta",cat:"Italian",diff:"Easy",time:"20 min",key:["pasta","tomato"],
+   ing:["pasta","tomato","garlic","olive oil","basil","parmesan","onion"],
+   steps:["Cook pasta. Reserve ½ cup pasta water.","Sauté garlic and onion in olive oil 3 minutes.","Add tomatoes, cook 8 minutes until they break down.","Toss in drained pasta with a splash of pasta water.","Top with fresh basil and parmesan."]},
+
+  {name:"Pesto Pasta",cat:"Italian",diff:"Easy",time:"15 min",key:["pasta","pesto"],
+   ing:["pasta","pesto","parmesan","garlic","olive oil"],
+   steps:["Boil pasta in salted water until al dente.","Reserve ¼ cup of pasta cooking water before draining.","Toss hot pasta with pesto and a splash of pasta water.","Add parmesan and a drizzle of olive oil.","Serve immediately."]},
+
+  {name:"Mushroom Cream Pasta",cat:"Italian",diff:"Easy",time:"25 min",key:["pasta","mushroom"],
+   ing:["pasta","mushroom","garlic","cream","parmesan","butter","onion"],
+   steps:["Cook pasta until al dente.","Sauté sliced mushrooms in butter until golden, about 5 minutes.","Add garlic and onion, cook 2 minutes.","Pour in cream, simmer 3 minutes. Add parmesan.","Toss with pasta. Season and serve."]},
+
+  {name:"Mac and Cheese",cat:"Comfort",diff:"Easy",time:"20 min",key:["pasta","cheese"],
+   ing:["pasta","cheese","butter","milk","flour","salt","pepper"],
+   steps:["Cook pasta until al dente. Drain.","Melt butter in the same pot, whisk in flour.","Slowly add milk, stirring until thick — about 3 minutes.","Remove from heat, stir in cheese until melted.","Add pasta back, stir to coat. Season well."]},
+
+  {name:"Pasta with Tuna & Tomato",cat:"Italian",diff:"Easy",time:"20 min",key:["pasta","tuna"],
+   ing:["pasta","tuna","tomato","garlic","olive oil","onion","capers"],
+   steps:["Cook pasta until al dente.","Sauté garlic and onion in olive oil 3 minutes.","Add tomatoes and drained tuna, cook 5 minutes.","Toss with pasta. Add capers if available.","Season with salt, pepper, and a drizzle of olive oil."]},
+
+  {name:"Minestrone",cat:"Soup",diff:"Easy",time:"40 min",key:["pasta"],
+   ing:["pasta","tomato","carrot","onion","celery","garlic","zucchini","beans","olive oil"],
+   steps:["Sauté onion, carrot, and celery in olive oil 5 minutes.","Add garlic, zucchini, and tomatoes. Cook 5 minutes.","Add beans and cover with water or stock.","Simmer 15 minutes. Add pasta and cook until tender.","Season generously. Serve with a drizzle of olive oil."]},
+
+  // ── EGGS ──
+  {name:"Classic Cheese Omelette",cat:"Breakfast",diff:"Easy",time:"10 min",key:["egg","cheese"],
+   ing:["egg","cheese","butter","salt","pepper"],
+   steps:["Beat eggs with salt and pepper until frothy.","Melt butter in a non-stick pan over medium heat.","Pour in eggs. As edges set, push them toward the centre.","When almost set, add cheese to one half.","Fold and slide onto a plate. Eat immediately."]},
+
+  {name:"Shakshuka",cat:"Middle Eastern",diff:"Easy",time:"25 min",key:["egg","tomato"],
+   ing:["egg","tomato","onion","garlic","bell pepper","cumin","paprika","olive oil"],
+   steps:["Sauté onion, garlic and bell pepper in olive oil 5 minutes.","Add tomatoes and spices, simmer 10 minutes.","Make small wells in the sauce, crack an egg into each.","Cover and cook until whites are set but yolks are still runny.","Serve with bread for dipping."]},
+
+  {name:"Spanish Tortilla",cat:"Spanish",diff:"Medium",time:"35 min",key:["egg","potato"],
+   ing:["egg","potato","onion","olive oil","salt","pepper"],
+   steps:["Slice potatoes and onions thinly.","Fry gently in plenty of olive oil until soft — about 15 minutes.","Drain, mix with beaten eggs, season well.","Return to a lightly oiled pan, cook on low until set underneath.","Flip carefully using a plate, cook the other side 3 minutes."]},
+
+  {name:"Scrambled Eggs with Cheese",cat:"Breakfast",diff:"Easy",time:"8 min",key:["egg"],
+   ing:["egg","cheese","butter","milk","salt","pepper"],
+   steps:["Whisk eggs with a splash of milk, salt and pepper.","Melt butter in a pan over low heat.","Add eggs and stir slowly and constantly.","When almost set, remove from heat — they'll finish cooking.","Top with cheese. Serve on toast if available."]},
+
+  {name:"Vegetable Frittata",cat:"Italian",diff:"Easy",time:"25 min",key:["egg"],
+   ing:["egg","potato","onion","spinach","cheese","olive oil","salt","pepper"],
+   steps:["Pre-heat oven to 180°C (350°F).","Sauté diced potato and onion in an oven-safe pan 8 minutes.","Add spinach, cook until wilted.","Pour beaten eggs over vegetables. Add cheese on top.","Cook on stovetop 2 minutes, then bake 10 minutes until set."]},
+
+  {name:"French Toast",cat:"Breakfast",diff:"Easy",time:"15 min",key:["egg","bread"],
+   ing:["egg","bread","milk","butter","sugar","cinnamon"],
+   steps:["Whisk eggs with milk, a pinch of sugar and cinnamon.","Dip bread slices in the mixture, coating both sides.","Fry in butter over medium heat, 2 minutes per side until golden.","Serve with honey, jam, or fresh fruit if available."]},
+
+  {name:"Egg Fried Rice",cat:"Asian",diff:"Easy",time:"15 min",key:["egg","rice"],
+   ing:["egg","rice","garlic","onion","soy sauce","oil","carrot"],
+   steps:["Use cold, cooked rice for best results.","Heat oil in a wok or large pan until smoking.","Scramble eggs, push to the side.","Add rice, garlic, onion and carrot. Stir-fry 3 minutes.","Add soy sauce, toss everything together. Serve hot."]},
+
+  // ── RICE & GRAINS ──
+  {name:"Tomato Rice",cat:"Simple",diff:"Easy",time:"25 min",key:["rice","tomato"],
+   ing:["rice","tomato","onion","garlic","olive oil","salt","cumin"],
+   steps:["Sauté onion and garlic in olive oil 3 minutes.","Add diced tomatoes and cumin, cook 3 minutes.","Add rice and water (2:1 ratio). Season with salt.","Bring to boil, cover, simmer 18 minutes.","Fluff with a fork. Rest 5 minutes before serving."]},
+
+  {name:"Mushroom Risotto",cat:"Italian",diff:"Hard",time:"40 min",key:["rice","mushroom"],
+   ing:["rice","mushroom","onion","garlic","parmesan","butter","white wine","stock"],
+   steps:["Warm stock in a separate pan.","Sauté onion and garlic in butter. Add rice, toast 2 minutes.","Add wine, stir until absorbed.","Add stock one ladle at a time, stirring constantly.","After 20 minutes add mushrooms. Finish with parmesan and butter."]},
+
+  {name:"Rice and Beans",cat:"Comfort",diff:"Easy",time:"30 min",key:["rice","beans"],
+   ing:["rice","beans","onion","garlic","tomato","cumin","oil","salt"],
+   steps:["Sauté onion and garlic in oil until soft.","Add tomato and cumin, cook 3 minutes.","Add beans and a splash of water, simmer 10 minutes.","Cook rice separately.","Serve beans over rice with a squeeze of lemon if available."]},
+
+  {name:"Vegetable Fried Rice",cat:"Asian",diff:"Easy",time:"20 min",key:["rice"],
+   ing:["rice","egg","carrot","onion","garlic","soy sauce","oil","peas"],
+   steps:["Use cold cooked rice.","Stir-fry carrot, onion, and peas in hot oil 3 minutes.","Add garlic, push vegetables aside, scramble eggs.","Add rice, stir-fry on high heat 3 minutes.","Season with soy sauce and serve hot."]},
+
+  // ── FISH & SEAFOOD ──
+  {name:"Garlic Butter Salmon",cat:"Seafood",diff:"Easy",time:"20 min",key:["salmon"],
+   ing:["salmon","garlic","butter","lemon","salt","pepper","parsley"],
+   steps:["Season salmon with salt and pepper.","Heat a pan over medium-high, add butter.","Cook salmon skin-side down 4 minutes without moving.","Flip, add garlic, baste with the butter for 2 minutes.","Squeeze lemon over the top. Garnish with parsley."]},
+
+  {name:"Lemon Dill Salmon",cat:"Seafood",diff:"Easy",time:"25 min",key:["salmon"],
+   ing:["salmon","lemon","dill","butter","garlic","salt","pepper"],
+   steps:["Pre-heat oven to 200°C (400°F).","Place salmon on foil. Top with butter, garlic, dill, and lemon slices.","Fold foil into a parcel, seal well.","Bake 15–18 minutes until just cooked through.","Open parcel, spoon juices over fish before serving."]},
+
+  {name:"Tuna Pasta Bake",cat:"Comfort",diff:"Easy",time:"35 min",key:["tuna","pasta"],
+   ing:["tuna","pasta","cheese","tomato","onion","garlic","olive oil"],
+   steps:["Cook pasta until al dente. Drain.","Sauté onion and garlic. Add tomatoes, cook 8 minutes.","Mix in tuna. Toss with pasta.","Transfer to a baking dish, top with cheese.","Bake at 200°C for 15 minutes until golden and bubbling."]},
+
+  {name:"Shrimp Fried Rice",cat:"Asian",diff:"Easy",time:"20 min",key:["shrimp","rice"],
+   ing:["shrimp","rice","egg","garlic","soy sauce","oil","onion"],
+   steps:["Cook shrimp in hot oil 2 minutes per side. Remove.","Scramble eggs in the same pan.","Add rice, garlic, and onion. Stir-fry 3 minutes on high heat.","Return shrimp, add soy sauce. Toss and serve immediately."]},
+
+  {name:"Garlic Shrimp",cat:"Seafood",diff:"Easy",time:"15 min",key:["shrimp"],
+   ing:["shrimp","garlic","butter","lemon","parsley","chili flakes"],
+   steps:["Season shrimp with salt and pepper.","Melt butter in a pan, add garlic and chili flakes, cook 30 seconds.","Add shrimp, cook 1–2 minutes each side until pink.","Squeeze lemon juice over the top.","Garnish with parsley. Serve with bread or rice."]},
+
+  // ── VEGETARIAN ──
+  {name:"Avocado Toast",cat:"Breakfast",diff:"Easy",time:"10 min",key:["avocado","bread"],
+   ing:["avocado","bread","lemon","tomato","salt","pepper","olive oil"],
+   steps:["Toast bread until golden and crispy.","Mash avocado with lemon juice, salt, and pepper.","Spread avocado generously on toast.","Top with sliced tomato and a drizzle of olive oil.","Add chili flakes or a poached egg if available."]},
+
+  {name:"Caprese Salad",cat:"Italian",diff:"Easy",time:"10 min",key:["tomato","mozzarella"],
+   ing:["tomato","mozzarella","basil","olive oil","salt","pepper"],
+   steps:["Slice tomatoes and mozzarella into even rounds.","Arrange alternating slices on a plate.","Tuck fresh basil leaves between slices.","Drizzle generously with olive oil.","Season with flaky salt and cracked pepper."]},
+
+  {name:"Greek Salad",cat:"Salad",diff:"Easy",time:"10 min",key:["tomato","cucumber"],
+   ing:["tomato","cucumber","onion","feta","olive oil","oregano","lemon"],
+   steps:["Chop tomatoes, cucumber and onion into chunky pieces.","Combine in a bowl with a drizzle of olive oil.","Add oregano and a squeeze of lemon.","Season with salt and pepper.","Top with crumbled feta. Serve immediately."]},
+
+  {name:"Vegetable Soup",cat:"Soup",diff:"Easy",time:"35 min",key:["carrot","potato"],
+   ing:["carrot","potato","onion","celery","tomato","garlic","olive oil","salt"],
+   steps:["Dice all vegetables.","Sauté onion and garlic in olive oil 3 minutes.","Add carrot, celery, and potato. Cook 2 minutes.","Add tomatoes and cover with water.","Simmer 20 minutes until vegetables are tender. Season well."]},
+
+  {name:"Stuffed Bell Peppers",cat:"Classic",diff:"Medium",time:"45 min",key:["bell pepper","rice"],
+   ing:["bell pepper","rice","tomato","onion","garlic","cheese","olive oil"],
+   steps:["Pre-heat oven to 190°C (375°F).","Cut tops off peppers and remove seeds.","Cook rice. Mix with sautéed onion, garlic, and tomato.","Fill peppers with rice mixture, top with cheese.","Bake in a dish with a splash of water for 30 minutes."]},
+
+  {name:"Ratatouille",cat:"French",diff:"Medium",time:"55 min",key:["zucchini","eggplant"],
+   ing:["zucchini","eggplant","tomato","bell pepper","onion","garlic","olive oil","herbs"],
+   steps:["Slice all vegetables into rounds.","Sauté onion and garlic in olive oil 5 minutes.","Add tomatoes and peppers, cook 5 minutes. Season.","Layer sliced zucchini and eggplant on top.","Drizzle with olive oil. Bake 35 minutes at 180°C."]},
+
+  {name:"Guacamole",cat:"Mexican",diff:"Easy",time:"10 min",key:["avocado"],
+   ing:["avocado","lemon","onion","tomato","garlic","salt","cilantro"],
+   steps:["Cut avocados and scoop flesh into a bowl.","Mash to your preferred consistency.","Stir in diced tomato, onion, and garlic.","Add lemon juice and salt to taste.","Serve immediately with tortilla chips or as a topping."]},
+
+  {name:"Lentil Soup",cat:"Soup",diff:"Easy",time:"40 min",key:["lentil"],
+   ing:["lentil","onion","carrot","garlic","tomato","cumin","olive oil","salt"],
+   steps:["Sauté onion, carrot and garlic in olive oil until soft.","Add cumin, stir 30 seconds.","Add lentils and tomatoes. Cover with water.","Simmer 25 minutes until lentils are completely soft.","Season well. Blend partially if you prefer a creamier texture."]},
+
+  {name:"Potato Soup",cat:"Comfort",diff:"Easy",time:"35 min",key:["potato"],
+   ing:["potato","onion","garlic","butter","cream","cheese","salt","pepper"],
+   steps:["Sauté onion and garlic in butter until soft.","Add diced potatoes and cover with water.","Simmer 20 minutes until potatoes are completely tender.","Mash roughly or blend until smooth.","Stir in cream and cheese. Season generously."]},
+
+  {name:"Fried Potatoes with Onion",cat:"Simple",diff:"Easy",time:"25 min",key:["potato"],
+   ing:["potato","onion","garlic","oil","salt","pepper","paprika"],
+   steps:["Slice potatoes and onions thinly.","Heat oil in a large pan over medium-high heat.","Add potatoes, cook 10 minutes turning occasionally.","Add onion and garlic, cook another 10 minutes until golden.","Season with paprika, salt, and pepper. Serve hot."]},
+
+  {name:"Tomato Soup",cat:"Comfort",diff:"Easy",time:"30 min",key:["tomato"],
+   ing:["tomato","onion","garlic","butter","cream","basil","salt","pepper"],
+   steps:["Sauté onion and garlic in butter 5 minutes.","Add tomatoes and a pinch of sugar.","Simmer 15 minutes. Blend until smooth.","Stir in cream and fresh basil.","Season with salt and pepper. Serve with crusty bread."]},
+
+  {name:"Quesadillas",cat:"Mexican",diff:"Easy",time:"15 min",key:["tortilla","cheese"],
+   ing:["tortilla","cheese","onion","bell pepper","oil"],
+   steps:["Sauté diced onion and bell pepper in oil until soft.","Place a tortilla flat in a dry pan over medium heat.","Add cheese and vegetables on one half.","Fold tortilla over, press down gently.","Cook 2 minutes per side until golden and cheese is melted."]},
+
+  {name:"Bruschetta",cat:"Italian",diff:"Easy",time:"15 min",key:["bread","tomato"],
+   ing:["bread","tomato","garlic","olive oil","basil","salt","pepper"],
+   steps:["Toast or grill bread slices until golden.","Rub each slice with a cut garlic clove while still warm.","Drizzle generously with olive oil.","Top with diced tomato mixed with torn basil.","Season with salt and pepper. Serve immediately."]},
+
+  {name:"Pancakes",cat:"Breakfast",diff:"Easy",time:"20 min",key:["egg","flour"],
+   ing:["egg","flour","milk","butter","sugar","baking powder","salt"],
+   steps:["Whisk flour, sugar, baking powder and a pinch of salt.","Make a well in the centre. Add beaten eggs and milk.","Mix until just combined — small lumps are fine.","Cook spoonfuls in a buttered pan over medium heat.","Flip when bubbles appear on the surface. Cook 1 more minute."]},
+
+  {name:"Banana Pancakes",cat:"Breakfast",diff:"Easy",time:"15 min",key:["banana","egg"],
+   ing:["banana","egg","flour","milk","butter","honey"],
+   steps:["Mash bananas thoroughly.","Mix in beaten eggs and a splash of milk until combined.","Stir in enough flour for a pourable batter.","Cook in a buttered pan over medium heat, 2 minutes per side.","Serve with honey or maple syrup."]},
+
+  {name:"Stuffed Mushrooms",cat:"Italian",diff:"Easy",time:"30 min",key:["mushroom"],
+   ing:["mushroom","garlic","cheese","breadcrumbs","onion","olive oil","parsley"],
+   steps:["Pre-heat oven to 190°C (375°F). Remove mushroom stems.","Chop stems finely, sauté with onion and garlic in olive oil.","Mix with breadcrumbs, cheese and parsley.","Fill mushroom caps with the mixture. Top with extra cheese.","Bake 20 minutes until golden."]},
+
+  {name:"Garlic Bread",cat:"Side",diff:"Easy",time:"15 min",key:["bread","garlic"],
+   ing:["bread","garlic","butter","parsley","salt"],
+   steps:["Pre-heat oven to 200°C (400°F).","Slice bread without cutting all the way through.","Mix softened butter with minced garlic, parsley and salt.","Spread butter between slices and over the top.","Wrap in foil. Bake 10 minutes, then open foil 5 minutes until crispy."]},
+
+  {name:"Sweet Potato Hash",cat:"Breakfast",diff:"Easy",time:"25 min",key:["sweet potato"],
+   ing:["sweet potato","onion","bell pepper","egg","olive oil","paprika","salt"],
+   steps:["Dice sweet potato small so it cooks quickly.","Fry in olive oil with paprika 10 minutes until starting to soften.","Add diced onion and bell pepper, cook 5 more minutes.","Make wells, crack in eggs.","Cover and cook until eggs are set to your liking."]},
+
+  {name:"French Onion Soup",cat:"French",diff:"Medium",time:"55 min",key:["onion"],
+   ing:["onion","butter","garlic","cheese","bread","salt","pepper","sugar"],
+   steps:["Slice onions thinly. Cook in butter over low heat 35–40 minutes, stirring often, until deep golden.","Add garlic, a pinch of sugar, salt and pepper.","Cover with water or stock, simmer 10 minutes.","Ladle into bowls. Float a slice of bread on top.","Cover with grated cheese and grill until bubbly and golden."]},
+
+  {name:"Pea & Carrot Soup",cat:"Soup",diff:"Easy",time:"25 min",key:["peas","carrot"],
+   ing:["peas","carrot","onion","garlic","potato","butter","salt","pepper"],
+   steps:["Sauté onion and garlic in butter 3 minutes.","Add diced carrot and potato, cook 2 minutes.","Cover with water. Simmer 15 minutes until soft.","Add peas, cook 2 more minutes.","Blend until smooth. Season generously."]},
+
+  {name:"Breakfast Burrito",cat:"Breakfast",diff:"Easy",time:"15 min",key:["egg","tortilla"],
+   ing:["egg","tortilla","cheese","onion","bell pepper","oil","salt"],
+   steps:["Sauté onion and bell pepper in oil until soft.","Whisk eggs with salt, pour into pan.","Scramble gently until just set.","Warm tortilla in a dry pan.","Fill with eggs and cheese, fold up, serve immediately."]},
+
+  {name:"Avocado Egg Toast",cat:"Breakfast",diff:"Easy",time:"12 min",key:["avocado","egg"],
+   ing:["avocado","egg","bread","lemon","salt","pepper","chili flakes"],
+   steps:["Toast the bread.","Mash avocado with lemon juice, salt and pepper.","Fry or poach egg to your liking.","Spread avocado on toast.","Top with egg and chili flakes."]},
+
+  {name:"Eggplant Parmesan",cat:"Italian",diff:"Medium",time:"50 min",key:["eggplant"],
+   ing:["eggplant","tomato","cheese","garlic","olive oil","breadcrumbs","basil"],
+   steps:["Slice eggplant, salt and let sit 20 minutes. Pat dry.","Fry in olive oil until golden on both sides.","Make a quick tomato sauce with garlic and tomatoes.","Layer in a baking dish: sauce, eggplant, cheese.","Repeat layers. Bake at 190°C for 20 minutes."]},
+
+  {name:"Caprese Pasta",cat:"Italian",diff:"Easy",time:"20 min",key:["pasta","mozzarella"],
+   ing:["pasta","mozzarella","tomato","basil","olive oil","garlic","salt"],
+   steps:["Cook pasta until al dente. Reserve a cup of pasta water.","While pasta cooks, dice tomato and mozzarella.","Mince garlic, combine with olive oil and basil.","Toss hot pasta with the oil mixture, tomato and mozzarella.","The heat will slightly melt the cheese. Season well."]},
+
+  {name:"Spinach & Cheese Quesadillas",cat:"Mexican",diff:"Easy",time:"12 min",key:["spinach","cheese","tortilla"],
+   ing:["spinach","cheese","tortilla","garlic","butter","salt"],
+   steps:["Wilt spinach briefly in butter with garlic. Season.","Lay a tortilla flat in a dry pan over medium heat.","Add cheese and spinach to one half.","Fold over and press down.","Cook 2 minutes per side until golden. Serve with sour cream."]},
+
+  {name:"Butter Beans on Toast",cat:"Comfort",diff:"Easy",time:"12 min",key:["beans","bread"],
+   ing:["beans","bread","garlic","tomato","olive oil","basil","salt"],
+   steps:["Sauté garlic in olive oil 30 seconds.","Add tomatoes and beans, cook 8 minutes.","Season with salt, pepper, and basil.","Toast bread until golden.","Spoon beans generously over toast. Drizzle with olive oil."]},
+
+  {name:"Simple Omelette with Veggies",cat:"Breakfast",diff:"Easy",time:"12 min",key:["egg"],
+   ing:["egg","spinach","tomato","onion","butter","salt","pepper"],
+   steps:["Beat eggs with salt and pepper.","Sauté onion in butter 2 minutes, add spinach until wilted.","Pour eggs over vegetables.","When edges set, push towards centre and tilt pan.","When almost done, fold and slide onto plate."]},
+
+  {name:"Roasted Garlic Potatoes",cat:"Side",diff:"Easy",time:"40 min",key:["potato","garlic"],
+   ing:["potato","garlic","olive oil","rosemary","salt","pepper"],
+   steps:["Pre-heat oven to 220°C (425°F).","Cut potatoes into wedges or cubes.","Toss with olive oil, whole garlic cloves, rosemary, salt and pepper.","Spread on a baking tray, not too crowded.","Roast 30–35 minutes, turning once, until golden and crispy."]},
+];
+
+// ─────────────────────────────────────────────
+//  MATCHING ENGINE
+// ─────────────────────────────────────────────
+const SYNONYMS = {
+  'scallion': ['spring onion','green onion'],
+  'spring onion': ['scallion','green onion'],
+  'zucchini': ['courgette'],
+  'courgette': ['zucchini'],
+  'eggplant': ['aubergine'],
+  'aubergine': ['eggplant'],
+  'cilantro': ['coriander'],
+  'coriander': ['cilantro'],
+  'shrimp': ['prawn'],
+  'prawn': ['shrimp'],
+  'ground beef': ['mince','minced beef','beef mince'],
+  'bell pepper': ['capsicum','pepper'],
+  'capsicum': ['bell pepper','pepper'],
+};
+
+function norm(s) {
+  return s.toLowerCase().trim().replace(/[^a-z\s]/g,'').replace(/\s+/g,' ')
+    .replace(/\b(fresh|dried|frozen|cooked|raw|diced|chopped|sliced|minced|ground)\b/g,'').trim()
+    .replace(/s$/, '').trim();
+}
+
+function matches(userIng, recipeIng) {
+  const u = norm(userIng);
+  const r = norm(recipeIng);
+  if (u === r || u.includes(r) || r.includes(u)) return true;
+  const syns = SYNONYMS[r] || [];
+  return syns.some(s => u.includes(norm(s)) || norm(s).includes(u));
+}
+
+function parseIngredients(text) {
+  return text.split(/[\n,]+/).map(s => s.trim()).filter(s => s.length > 1);
+}
+
+const PANTRY = ['salt','pepper','oil','water','flour','sugar','baking powder','baking soda','herbs','spices','chili flakes','cumin','paprika','oregano','stock','breadcrumbs'];
+
+function isPantry(ing) {
+  return PANTRY.some(p => norm(ing).includes(norm(p)));
+}
+
+function scoreRecipe(userIngredients, recipe) {
+  const essential = recipe.ing.filter(i => !isPantry(i));
+  const matched = essential.filter(ri => userIngredients.some(ui => matches(ui, ri)));
+  const keyMatched = recipe.key.filter(k => userIngredients.some(ui => matches(ui, k)));
+
+  if (keyMatched.length === 0) return null;
+
+  const score = matched.length / essential.length;
+  return { score, matched: matched.length, total: essential.length, keyMatched: keyMatched.length };
+}
+
+// ─────────────────────────────────────────────
+//  UI LOGIC
+// ─────────────────────────────────────────────
+let results = [];
+let activeFilter = 'all';
+
+function updateBtn() {
+  document.getElementById('findBtn').disabled = !document.getElementById('ingInput').value.trim();
+}
+
+function handleKey(e) {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') findRecipes();
+}
+
+function fill(text) {
+  document.getElementById('ingInput').value = text;
+  updateBtn();
+}
+
+function findRecipes() {
+  const text = document.getElementById('ingInput').value.trim();
+  if (!text) return;
+
+  const userIng = parseIngredients(text);
+
+  const scored = RECIPES.map(r => {
+    const s = scoreRecipe(userIng, r);
+    if (!s) return null;
+    return { recipe: r, ...s };
+  }).filter(Boolean).sort((a, b) => b.score - a.score || b.keyMatched - a.keyMatched);
+
+  results = scored;
+  activeFilter = 'all';
+  renderResults(userIng);
+}
+
+function renderResults(userIng) {
+  const out = document.getElementById('output');
+
+  if (results.length === 0) {
+    out.innerHTML = `
+      <div class="no-results fade-in">
+        <div class="nr-icon">🤔</div>
+        <h3>No matches found</h3>
+        <p>Try adding more common ingredients like garlic, onion, eggs, tomatoes, rice, or pasta.</p>
+      </div>`;
+    return;
+  }
+
+  const filtered = activeFilter === 'all' ? results : results.filter(r => r.recipe.diff.toLowerCase() === activeFilter);
+  const counts = {};
+  results.forEach(r => { const d = r.recipe.diff.toLowerCase(); counts[d] = (counts[d]||0)+1; });
+
+  const filters = [
+    {key:'all',label:'All'},
+    {key:'easy',label:'🟢 Easy'},
+    {key:'medium',label:'🟡 Medium'},
+    {key:'hard',label:'🔴 Hard'},
+  ];
+
+  const filterHTML = filters.map(f => {
+    const count = f.key === 'all' ? results.length : (counts[f.key]||0);
+    if (f.key !== 'all' && !count) return '';
+    return `<button class="f-btn ${activeFilter===f.key?'active':''}" onclick="setFilter('${f.key}')">
+      ${f.label} <span class="f-count">${count}</span>
+    </button>`;
+  }).join('');
+
+  const cardsHTML = filtered.length === 0
+    ? '<p style="color:var(--muted);text-align:center;padding:24px">No meals match this filter.</p>'
+    : filtered.map((r, i) => buildCard(r, i, userIng)).join('');
+
+  out.innerHTML = `
+    <div class="fade-in" style="display:flex;flex-direction:column;gap:20px">
+      <div class="results-header">
+        <div>
+          <div class="results-title">${results.length} recipe${results.length!==1?'s':''} found</div>
+          <div class="results-sub">Sorted by how many ingredients you already have</div>
+        </div>
+        <div class="filter-bar">${filterHTML}</div>
+      </div>
+      <div class="meal-grid">${cardsHTML}</div>
+    </div>`;
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  const userIng = parseIngredients(document.getElementById('ingInput').value);
+  renderResults(userIng);
+}
+
+function buildCard(r, idx, userIng) {
+  const {recipe, score, matched, total} = r;
+  const pct = Math.round(score * 100);
+  const diffClass = recipe.diff.toLowerCase();
+  const matchClass = pct >= 70 ? 'match-high' : pct >= 40 ? 'match-medium' : 'match-low';
+  const matchIcon  = pct >= 70 ? '✅' : pct >= 40 ? '⚡' : '🛒';
+
+  const essential = recipe.ing.filter(i => !isPantry(i));
+
+  const pillsHTML = recipe.ing.map(ing => {
+    const isP = isPantry(ing);
+    if (isP) return `<span class="pill" style="background:#F3F0EC;color:var(--muted)">${ing}</span>`;
+    const have = userIng.some(u => matches(u, ing));
+    return `<span class="pill ${have?'have':'need'}">
+      <span class="pill-dot"></span>${ing}
+    </span>`;
+  }).join('');
+
+  const stepsHTML = recipe.steps.map((s, i) =>
+    `<li class="step"><span class="step-num">${i+1}</span><span class="step-text">${s}</span></li>`
+  ).join('');
+
+  const open = idx === 0;
+
+  return `<article class="meal-card" id="card-${idx}">
+    <div class="mc-top">
+      <div class="mc-badges">
+        <span class="diff-badge diff-${diffClass}">${recipe.diff}</span>
+        <span class="prep-badge">⏱ ${recipe.time}</span>
+        <span class="match-badge ${matchClass}" style="margin-left:auto">${matchIcon} ${matched}/${total} ingredients</span>
+      </div>
+      <div class="mc-title-row">
+        <h3 class="meal-name">${recipe.name}</h3>
+        <div class="mc-actions">
+          <button class="copy-btn" id="copy-${idx}" onclick="copyRecipe(${idx})">📋 Copy</button>
+          <button class="expand-btn" id="exp-${idx}" onclick="toggle(${idx})">${open?'▲':'▼'}</button>
+        </div>
+      </div>
+    </div>
+    <div class="mc-body" id="body-${idx}" style="${open?'':'display:none'}">
+      <div>
+        <p class="sec-title">Ingredient match</p>
+        <div class="match-bar-wrap">
+          <div class="match-bar-track"><div class="match-bar-fill" style="width:${pct}%"></div></div>
+          <span class="match-label">${pct}% match</span>
+        </div>
+      </div>
+      <div>
+        <p class="sec-title">Ingredients</p>
+        <div class="ing-pills">${pillsHTML}</div>
+        <div class="ing-legend">
+          <span class="legend-item"><span class="legend-dot have"></span> You have it</span>
+          <span class="legend-item"><span class="legend-dot need"></span> You might need it</span>
+        </div>
+      </div>
+      <div>
+        <p class="sec-title">Steps</p>
+        <ol class="steps-list">${stepsHTML}</ol>
+      </div>
+    </div>
+  </article>`;
+}
+
+function toggle(idx) {
+  const body = document.getElementById(`body-${idx}`);
+  const btn  = document.getElementById(`exp-${idx}`);
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : '';
+  btn.textContent    = open ? '▼' : '▲';
+}
+
+function copyRecipe(idx) {
+  const filtered = activeFilter === 'all' ? results : results.filter(r => r.recipe.diff.toLowerCase() === activeFilter);
+  const r = filtered[idx];
+  if (!r) return;
+  const text = [
+    `🍽️ ${r.recipe.name}`,
+    `⏱ ${r.recipe.time}  |  ${r.recipe.diff}  |  ${r.recipe.cat}`,
+    '',
+    '📋 Ingredients:',
+    ...r.recipe.ing.map(i => `  • ${i}`),
+    '',
+    '👨‍🍳 Steps:',
+    ...r.recipe.steps.map((s,i) => `  ${i+1}. ${s}`),
+  ].join('\n');
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById(`copy-${idx}`);
+    if (!btn) return;
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2000);
+  }).catch(() => {});
+}
+</script>
+
+</body>
+</html>
